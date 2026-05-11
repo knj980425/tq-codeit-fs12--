@@ -1,46 +1,32 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { fetchTodo, fetchTodos } from "@/api/todos";
 import { useParams, useRouter } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
 
 export default function TodoDetailPage() {
   const { id } = useParams();
   const router = useRouter();
 
-  const [todo, setTodo] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const {
+    isPending,
+    error,
+    data: todo,
+  } = useQuery({
+    queryKey: ["todo", id],
+    queryFn: async () => {
+      const response = await fetch(`http://localhost:4000/todos/${id}`);
+      const data = await response.json();
 
-  useEffect(() => {
-    const fetchTodoDetail = async () => {
-      try {
-        setIsLoading(true);
-        const data = await fetchTodo(id);
-        setTodo(data);
-      } catch (err) {
-        console.error("할 일 상세 정보를 가져오는 중 오류 발생:", err);
-        setError("할 일 상세 정보를 가져오는데 실패했습니다.");
-      } finally {
-        setIsLoading(false);
-      }
-    };
+      return data;
+    },
+    gcTime: 1000 * 60 * 10,
+  });
 
-    fetchTodoDetail();
-  }, [id]);
-
-  if (isLoading) {
-    return (
-      <div className="container mx-auto px-4 py-8 text-center">로딩 중...</div>
-    );
+  if (isPending) {
+    return <>로딩중 입니다.</>;
   }
-
   if (error) {
-    return (
-      <div className="container mx-auto px-4 py-8 text-center text-red-500">
-        {error}
-      </div>
-    );
+    return <>오류가 났습니다.</>;
   }
 
   return (
