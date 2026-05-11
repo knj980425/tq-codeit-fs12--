@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import TodoList from "./_components/TodoList";
 import { fetchTodos } from "../api/todos";
 import { useQuery } from "@tanstack/react-query";
+import TodoForm from "./_components/TodoForm";
 
 export default function Home() {
   // const [todos, setTodos] = useState([]);
@@ -54,9 +55,9 @@ export default function Home() {
     queryKey: ["todos"],
     queryFn: async () => {
       const response = await fetch("http://localhost:4000/todos");
-      const todos = await response.json();
+      const data = await response.json();
 
-      return todos;
+      return data;
     },
   });
 
@@ -72,7 +73,7 @@ export default function Home() {
     <div className="container mx-auto px-4 py-8">
       <h1 className="text-3xl font-bold text-center mb-8">투두리스트</h1>
       <div className="max-w-md mx-auto mt-8">
-        {/* <TodoForm loadTodos={loadTodos} /> */}
+        <TodoForm />
         <h2 className="text-2xl font-bold mb-4">할 일 목록</h2>
         <TodoList todos={todos} />
       </div>
